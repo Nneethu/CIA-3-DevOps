@@ -1,0 +1,51 @@
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: cia3-deployment
+  labels:
+    app: cia3-devops
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: cia3-devops
+
+  template:
+    metadata:
+      labels:
+        app: cia3-devops
+
+    spec:
+      containers:
+        - name: cia3-container
+          image: cia3-devops-app:1.0
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 8000
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "500m"
